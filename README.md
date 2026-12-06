@@ -102,7 +102,11 @@ bp_diary/
     models.py     Patient, Measurement, WeeklyAverage, межі 140/90
     diary.py      PressureDiary і винятки
 main.py           демонстрація трьох юз-кейсів
+tests/            unit-тести pytest
 docs/             діаграма класів (Mermaid і PNG)
+Dockerfile        образ, що запускає main.py
+.dockerignore     що не потрапляє в образ
+.github/workflows/ci.yml   конвеєр CI
 ```
 
 ## Запуск
@@ -170,3 +174,37 @@ python3 -m pytest -v
 1. `main`: діаграма класів і README.
 2. `main`: код модуля і `main.py`.
 3. Гілка `tests`: unit-тести; злиття в `main` через pull request.
+4. Гілка `ci`: Dockerfile, `.dockerignore` і конвеєр CI; злиття в `main` через pull request
+   з пройденим конвеєром (практикум 05).
+
+## CI
+
+Конвеєр GitHub Actions описано у файлі [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
+Він запускається на кожен push у `main` і на кожен pull request у `main` і має дві стадії.
+
+1. **test** — встановлює pytest і запускає `python -m pytest -v` на Python 3.11 і 3.13 (матриця
+   з двох запусків).
+2. **build** — виконується лише після успішної стадії test (`needs: test`). Вона:
+   - збирає образ з `Dockerfile`;
+   - один раз запускає його через `docker run`;
+   - порівнює вивід образу з виводом `python main.py` на тому самому коміті (`diff`), щоб
+     перевірити, що вони однакові;
+   - перевіряє, що в `/app` в образі лежать лише `bp_diary` і `main.py`.
+
+Якщо падає хоча б один тест, стадія build не запускається, і pull request позначається як
+непройдений.
+
+### Docker
+
+Образ будується на `python:3.13-slim`, копіює код модуля і `main.py` у `/app` і запускає
+`python main.py` від користувача без прав root. Тести, документація, README, налаштування
+pytest і git у контекст збирання не потрапляють — їх відсікає `.dockerignore`.
+
+Зібрати і запустити образ локально:
+
+```
+docker build -t bp-diary .
+docker run --rm bp-diary
+```
+
+`docker run` друкує той самий вивід, що `python3 main.py`, наведений у розділі «Запуск».

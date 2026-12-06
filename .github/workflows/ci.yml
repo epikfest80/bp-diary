@@ -1,0 +1,47 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Встановити pytest
+        run: python -m pip install --upgrade pip pytest
+      - name: Запустити тести
+        run: python -m pytest -v
+
+  build:
+    needs: test            # стадія build — лише після успішної test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Зібрати образ
+        run: docker build -t bp-diary:${{ github.sha }} .
+      - name: Запустити образ один раз
+        run: docker run --rm bp-diary:${{ github.sha }} | tee docker_output.txt
+      - name: Вивід образу збігається з python main.py
+        run: |
+          python main.py > local_output.txt
+          diff local_output.txt docker_output.txt
+      - name: Тестів і файлів розробки в образі немає
+        run: |
+          docker run --rm bp-diary:${{ github.sha }} ls -A /app | tee image_files.txt
+          test "$(sort image_files.txt | tr '\n' ' ')" = "bp_diary main.py "

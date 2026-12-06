@@ -1,0 +1,15 @@
+# Усе, що не потрібно для запуску main.py, у контекст збирання і в образ не потрапляє
+.git
+.github
+.gitlab-ci.yml
+.gitignore
+.dockerignore
+Dockerfile
+tests
+docs
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.venv
+pyproject.toml
+*.md
