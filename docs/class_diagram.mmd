@@ -1,0 +1,45 @@
+classDiagram
+    direction LR
+    class Patient {
+        +full_name: str
+        +birth_date: date
+    }
+    class Measurement {
+        +systolic: int
+        +diastolic: int
+        +taken_at: datetime
+        +pulse: int | None
+        +is_flagged() bool
+    }
+    class PressureDiary {
+        +patient: Patient
+        -_measurements: list~Measurement~
+        +measurements() tuple~Measurement~
+        +add_measurement(systolic, diastolic, taken_at, now, pulse) Measurement
+        +weekly_average(now) WeeklyAverage
+        +flagged_measurements() list~Measurement~
+    }
+    class WeeklyAverage {
+        +systolic: float
+        +diastolic: float
+        +count: int
+        +start: datetime
+        +end: datetime
+        +is_flagged() bool
+    }
+    class DiaryError {
+        <<exception>>
+    }
+    class InvalidMeasurementError {
+        <<exception>>
+    }
+    class NoMeasurementsError {
+        <<exception>>
+    }
+    PressureDiary "1" --> "1" Patient : веде для
+    PressureDiary "1" *-- "0..*" Measurement : містить
+    PressureDiary ..> WeeklyAverage : створює
+    PressureDiary ..> InvalidMeasurementError : кидає
+    PressureDiary ..> NoMeasurementsError : кидає
+    DiaryError <|-- InvalidMeasurementError
+    DiaryError <|-- NoMeasurementsError
