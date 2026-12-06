@@ -142,3 +142,31 @@ python3 main.py
    05.12.2026 20:00  146/89, пульс 79  ⚠ понад 140/90
    06.12.2026 08:00  138/92, пульс 74  ⚠ понад 140/90
 ```
+
+## Тести
+
+Тести на pytest лежать у теці `tests/` і викликають класи модуля напряму, без `main.py`.
+
+```
+pip install pytest
+python3 -m pytest -v
+```
+
+Що перевіряють тести (`tests/test_diary.py`, 18 тестів з урахуванням параметризації):
+
+| Тест | Що перевіряє |
+|---|---|
+| `test_add_measurement_stores_it`, `test_measurements_are_kept_in_time_order` | юз-кейс 1 |
+| `test_weekly_average_uses_only_last_seven_days`, `test_weekly_average_above_limit_is_flagged` | юз-кейс 2 |
+| `test_flagged_measurements_returns_only_above_limit` | юз-кейс 3 |
+| `test_impossible_values_are_rejected`, `test_future_measurement_is_rejected` | порушення через `pytest.raises(InvalidMeasurementError)` |
+| `test_weekly_average_without_measurements_raises` | `pytest.raises(NoMeasurementsError)` |
+| `test_limit_140_90_boundary` | граничне значення правила: рівно 140/90 не позначається, 141/90 і 140/91 позначаються |
+| `test_week_boundary_exactly_seven_days_is_included` | вимір рівно 7 діб тому входить у тиждень, на хвилину раніше — ні |
+| `test_measurement_exactly_now_is_accepted` | вимір рівно в момент `now` приймається |
+
+## Порядок роботи
+
+1. `main`: діаграма класів і README.
+2. `main`: код модуля і `main.py`.
+3. Гілка `tests`: unit-тести; злиття в `main` через pull request.
